@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NotebookLM 產業研究工作流｜乳清蛋白產業實戰教學</title>
+<style>
+  :root{
+    --bg:#faf7f2;
+    --ink:#2b2420;
+    --sub:#6b6055;
+    --p1:#3b6ea5;   /* Phase 1 藍 */
+    --p1-bg:#e8f0fa;
+    --p2:#b5651d;   /* Phase 2 陶土橘 */
+    --p2-bg:#faf0e6;
+    --p3:#6a4c93;   /* Phase 3 紫 */
+    --p3-bg:#f1ecf9;
+    --bonus:#1f7a6c; /* PPT 特別篇 綠 */
+    --bonus-bg:#e7f5f2;
+    --card:#ffffff;
+    --border:#e7ddd1;
+    --code-bg:#2b2420;
+    --code-ink:#f3ead9;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",-apple-system,BlinkMacSystemFont,sans-serif;
+    line-height:1.7;
+  }
+  .wrap{max-width:920px;margin:0 auto;padding:0 24px 80px;}
+  header.hero{
+    background:linear-gradient(135deg,#c97b3d 0%,#b5651d 55%,#8a4a26 100%);
+    color:#fff8f0;
+    padding:56px 24px 48px;
+    text-align:center;
+  }
+  header.hero .eyebrow{
+    display:inline-block;
+    font-size:13px;
+    letter-spacing:2px;
+    background:rgba(255,255,255,.16);
+    padding:4px 14px;
+    border-radius:999px;
+    margin-bottom:16px;
+  }
+  header.hero h1{font-size:32px;margin:0 0 12px;font-weight:700;}
+  header.hero p{font-size:15px;opacity:.92;max-width:640px;margin:0 auto;}
+  .meta-row{
+    display:flex;justify-content:center;gap:28px;margin-top:28px;flex-wrap:wrap;
+  }
+  .meta-item{font-size:13px;opacity:.9;}
+  .meta-item b{display:block;font-size:18px;font-weight:700;}
+
+  nav.toc{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:14px;
+    margin:-32px auto 40px;
+    max-width:872px;
+    padding:20px 24px;
+    box-shadow:0 8px 24px rgba(139,74,38,.08);
+  }
+  nav.toc h2{font-size:14px;letter-spacing:1px;color:var(--sub);margin:0 0 12px;text-transform:uppercase;}
+  nav.toc ol{margin:0;padding-left:20px;columns:2;column-gap:32px;font-size:14px;}
+  nav.toc li{margin-bottom:6px;break-inside:avoid;}
+  nav.toc a{color:var(--ink);text-decoration:none;border-bottom:1px dotted var(--border);}
+  nav.toc a:hover{color:var(--p2);}
+
+  section{margin:44px 0;}
+  .phase-tag{
+    display:inline-block;
+    font-size:12px;
+    font-weight:700;
+    letter-spacing:1px;
+    padding:4px 12px;
+    border-radius:999px;
+    margin-bottom:10px;
+  }
+  .tag-p1{background:var(--p1-bg);color:var(--p1);}
+  .tag-p2{background:var(--p2-bg);color:var(--p2);}
+  .tag-p3{background:var(--p3-bg);color:var(--p3);}
+  .tag-bonus{background:var(--bonus-bg);color:var(--bonus);}
+
+  .phase-title{font-size:22px;font-weight:700;margin:0 0 6px;}
+  .phase-sub{color:var(--sub);font-size:14px;margin:0 0 20px;}
+
+  .card{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:14px;
+    padding:24px 26px;
+    margin-bottom:18px;
+  }
+  .card h3{
+    font-size:17px;margin:0 0 4px;display:flex;align-items:center;gap:10px;
+  }
+  .step-num{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:28px;height:28px;border-radius:50%;
+    background:var(--ink);color:#fff;font-size:13px;font-weight:700;flex:none;
+  }
+  .card .goal{color:var(--sub);font-size:13px;margin:0 0 14px;}
+  .card h4{font-size:13px;color:var(--sub);text-transform:uppercase;letter-spacing:.5px;margin:16px 0 8px;}
+  .card ul{margin:0;padding-left:20px;font-size:14.5px;}
+  .card li{margin-bottom:6px;}
+
+  .example-box{
+    background:#fbf6ee;
+    border:1px dashed #d8c3a5;
+    border-radius:10px;
+    padding:14px 16px;
+    font-size:13.5px;
+    margin-top:10px;
+  }
+  .example-box .ex-label{font-weight:700;color:#8a4a26;font-size:12px;margin-bottom:4px;display:block;}
+
+  .material-box{
+    background:#f4f8f4;
+    border:1px solid #cfe0cf;
+    border-left:4px solid #4a7a4a;
+    border-radius:0 10px 10px 0;
+    padding:14px 16px;
+    font-size:13.5px;
+    margin-top:10px;
+  }
+  .material-box .mat-label{
+    display:inline-block;font-weight:700;color:#2f5c2f;font-size:12px;
+    background:#e2efe2;padding:2px 10px;border-radius:999px;margin-bottom:8px;
+  }
+  .cmd-grid{display:grid;grid-template-columns:1fr;gap:10px;}
+  .cmd-item{
+    background:var(--card);border:1px solid var(--border);border-radius:10px;
+    padding:12px 16px;font-size:13.5px;
+  }
+  .cmd-item b{color:var(--p2);}
+  .cmd-item .cmd-num{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:22px;height:22px;border-radius:50%;background:var(--p2);color:#fff;
+    font-size:11px;font-weight:700;margin-right:8px;flex:none;
+  }
+  .cmd-group-title{
+    font-size:13px;font-weight:700;color:var(--sub);text-transform:uppercase;letter-spacing:.5px;
+    margin:22px 0 10px;
+  }
+  .cmd-group-title:first-child{margin-top:0;}
+
+  .prompt-box{
+    background:var(--code-bg);
+    color:var(--code-ink);
+    border-radius:10px;
+    padding:14px 16px;
+    font-family:"SFMono-Regular",Consolas,"Courier New",monospace;
+    font-size:13px;
+    white-space:pre-wrap;
+    margin-top:10px;
+    line-height:1.6;
+  }
+  .prompt-box .tag{
+    display:inline-block;color:#e0a668;font-size:11px;letter-spacing:1px;margin-bottom:6px;
+  }
+
+  table.prompt-table{
+    width:100%;border-collapse:collapse;font-size:13.5px;background:var(--card);
+    border:1px solid var(--border);border-radius:12px;overflow:hidden;
+  }
+  table.prompt-table th{
+    background:var(--p2);color:#fff;text-align:left;padding:10px 12px;font-weight:600;
+  }
+  table.prompt-table td{padding:10px 12px;border-top:1px solid var(--border);vertical-align:top;}
+  table.prompt-table tr:nth-child(even) td{background:#fbf7f1;}
+  table.prompt-table code{
+    background:#efe4d4;padding:2px 6px;border-radius:4px;font-size:12.5px;
+  }
+
+  .callout{
+    border-left:4px solid var(--bonus);
+    background:var(--bonus-bg);
+    padding:12px 16px;border-radius:0 10px 10px 0;font-size:13.5px;margin-top:14px;
+  }
+  .callout.warn{border-left-color:#a3441f;background:#fbeee7;}
+  .callout b{color:var(--bonus);}
+  .callout.warn b{color:#a3441f;}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  @media(max-width:700px){.grid2{grid-template-columns:1fr;} nav.toc ol{columns:1;}}
+
+  .mini-card{background:#fbf7f1;border:1px solid var(--border);border-radius:10px;padding:14px 16px;font-size:13.5px;}
+  .mini-card h5{margin:0 0 6px;font-size:13.5px;}
+
+  footer{
+    text-align:center;color:var(--sub);font-size:12.5px;padding:32px 24px;border-top:1px solid var(--border);margin-top:40px;
+  }
+
+  .assignment{
+    background:#fff;border:2px dashed var(--p2);border-radius:14px;padding:24px 26px;
+  }
+  .assignment h3{margin-top:0;}
+  .assignment ol{padding-left:20px;font-size:14.5px;}
+  .assignment li{margin-bottom:10px;}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <span class="eyebrow">大學生產業研究工作坊</span>
+  <h1>NotebookLM 產業研究工作流</h1>
+  <p>七步驟拆解產業全貌，帶你快速掌握關鍵洞察 —— 主線以「乳清蛋白產業」實戰示範，每個步驟再各換一種原物料（樹薯澱粉、砂糖、茶葉、牛奶、小麥、黃豆、玉米）做延伸練習，最後教你如何把研究成果一鍵生成 PPT。</p>
+  <div class="meta-row">
+    <div class="meta-item"><b>7 步驟</b>使用說明書</div>
+    <div class="meta-item"><b>7 個</b>原物料實作範例</div>
+    <div class="meta-item"><b>20 個</b>精準指令清單</div>
+    <div class="meta-item"><b>0 → 1</b>從沒概念到能報告</div>
+  </div>
+</header>
+
+<div class="wrap">
+
+<nav class="toc">
+  <h2>課程目錄</h2>
+  <ol>
+    <li><a href="#s0">Step 0．決定你的研究主角</a></li>
+    <li><a href="#s1">Step 1．用 Deep Research 開始</a></li>
+    <li><a href="#s2">Step 2．篩選來源 + 補資料</a></li>
+    <li><a href="#s3">Step 3．掌握關鍵字</a></li>
+    <li><a href="#s4">Step 4．掌握資料全局觀</a></li>
+    <li><a href="#s5">Step 5．用顆粒度三連問深入</a></li>
+    <li><a href="#s6">Step 6．填寫學習單</a></li>
+    <li><a href="#s7">Step 7．存成筆記，建立知識迴旋</a></li>
+    <li><a href="#pt">提示詞總覽（乳清蛋白版）</a></li>
+    <li><a href="#cmd20">20 個精準指令清單</a></li>
+    <li><a href="#ppt">特別篇．用 NotebookLM 做出 PPT</a></li>
+    <li><a href="#hw">課後作業</a></li>
+  </ol>
+</nav>
+
+<section>
+  <div class="card" style="border-color:#e0c9a3;">
+    <h3 style="margin-bottom:10px;">🎯 這堂課要帶你做到什麼</h3>
+    <p style="margin:0 0 10px;font-size:14.5px;">很多同學做產業研究時，常常卡在「資料一大堆卻拼不出全貌」，或是「查了半天卻抓不到重點」。這堂課不教 NotebookLM 的按鍵功能，而是教你一套<strong>從輸入 → 整理 → 輸出</strong>的完整研究工作流。主線用「乳清蛋白產業」示範，每個步驟卡片下方還附上<strong>換一種原物料</strong>（樹薯澱粉、砂糖、茶葉、牛奶、小麥、黃豆、玉米）的實作範例，最後再附上一份 <strong>20 個精準指令清單</strong>，任何產業都能直接套用。</p>
+    <div class="grid2">
+      <div class="mini-card"><h5>Phase 1．輸入</h5>建立你的資料庫（Step 1-2）</div>
+      <div class="mini-card"><h5>Phase 2．整理</h5>從全貌到細節（Step 3-5）</div>
+      <div class="mini-card"><h5>Phase 3．輸出</h5>證明你懂了（Step 6-7）</div>
+      <div class="mini-card"><h5>特別篇</h5>把研究成果變成 PPT</div>
+    </div>
+  </div>
+</section>
+
+<!-- STEP 0 -->
+<section id="s0">
+  <span class="phase-tag tag-p2">STEP 0</span>
+  <div class="phase-title">決定你的研究主角</div>
+  <p class="phase-sub">在打開 NotebookLM 之前，先把研究範圍框清楚 —— 這一步做不好，後面查再多資料都會亂。</p>
+  <div class="card">
+    <h3><span class="step-num">0</span>今天的研究主角：乳清蛋白產業</h3>
+    <p class="goal">目標：把一個模糊的題目，收斂成「可以查、查得完」的研究範圍。</p>
+    <h4>操作示範</h4>
+    <ul>
+      <li>先問自己四個問題：<strong>誰</strong>（乳清蛋白的生產商、品牌商、通路商）、<strong>什麼</strong>（濃縮乳清 WPC、分離乳清 WPI、水解乳清 WPH 等產品型態）、<strong>哪裡</strong>（全球市場 vs. 台灣市場）、<strong>為何</strong>（想了解：市場趨勢？投資機會？還是產品開發？）。</li>
+      <li>把範圍寫成一句話，例如：「我想了解<strong>台灣運動營養市場中乳清蛋白產品的競爭態勢與消費趨勢</strong>」，而不是籠統地「研究乳清蛋白」。</li>
+      <li>建立一個新的 NotebookLM 筆記本，命名清楚，例如「乳清蛋白產業研究_2026」，方便之後所有資料集中管理。</li>
+    </ul>
+    <div class="example-box">
+      <span class="ex-label">範例：本課程設定的研究範圍</span>
+      主角：乳清蛋白（Whey Protein）產業<br>
+      鎖定角度：全球市場規模與成長動能 ＋ 台灣運動營養市場的品牌競爭與消費者輪廓<br>
+      研究目的：判斷這是不是一個值得切入的產品線／值得關注的產業趨勢
+    </div>
+  </div>
+</section>
+
+<!-- PHASE 1 -->
+<section>
+  <span class="phase-tag tag-p1">PHASE 1．輸入</span>
+  <div class="phase-title">建立你的資料庫</div>
+  <p class="phase-sub">研究品質的天花板由「你餵給 NotebookLM 什麼資料」決定，這個階段就是在蓋地基。</p>
+
+  <div class="card" id="s1">
+    <h3><span class="step-num">1</span>用 Deep Research 開始</h3>
+    <p class="goal">目標：用 AI 的 Deep Research 功能，快速掃出產業的第一層樣貌，取得種子資料。</p>
+    <h4>操作示範</h4>
+    <ul>
+      <li>打開 Gemini（或 ChatGPT）的 Deep Research 功能，輸入產業研究提示詞，讓它自動搜尋、彙整數十筆資料來源。</li>
+      <li>Deep Research 產出的報告本身就可以是一份很好的來源，直接存成 PDF 或 Google 文件，上傳進 NotebookLM。</li>
+      <li>同時把 Deep Research 引用的原始網頁連結記下來，作為 Step 2 篩選來源的候選清單。</li>
+    </ul>
+    <div class="prompt-box"><span class="tag">PROMPT 範例</span>請針對「乳清蛋白（Whey Protein）產業」做一份深度研究報告，涵蓋以下面向：
+1. 全球與台灣市場規模、近三年成長率
+2. 主要產品型態（WPC／WPI／WPH）與其應用場景
+3. 上中下游供應鏈（乳源、加工商、品牌商、通路）
+4. 主要品牌與市佔（含國際品牌與台灣本土品牌）
+5. 消費者輪廓與購買動機（健身族群、銀髮族、一般保健族群）
+6. 近期趨勢與潛在風險（原料價格、法規、替代性蛋白質競爭）
+請附上引用來源與連結。</div>
+    <div class="material-box">
+      <span class="mat-label">🌾 換個原物料練習：樹薯澱粉</span>
+      請針對「樹薯澱粉（Tapioca Starch）產業」做一份深度研究報告，涵蓋：全球主要產地與出口國（泰國、越南、印尼）、台灣進口依賴度與本土契作現況、下游應用（食品增稠劑、紡織上漿劑、生質酒精與再生能源原料）、近年價格波動的主因（氣候、匯率、出口關稅）。請附上引用來源。
+    </div>
+  </div>
+
+  <div class="card" id="s2">
+    <h3><span class="step-num">2</span>篩選來源 + 補資料</h3>
+    <p class="goal">目標：把「量」的資料庫升級成「質」的資料庫，避免 NotebookLM 被過時或不可靠的來源誤導。</p>
+    <h4>操作示範</h4>
+    <ul>
+      <li>檢查 Deep Research 給的來源：優先保留政府統計（如經濟部統計處、財政部關務署進出口資料）、產業公會報告、上市公司財報／法說會、信譽媒體報導；淘汰來源不明的部落格或行銷型文章。</li>
+      <li>主動補進 NotebookLM 目前抓不到的資料類型：品牌官網的產品頁（PDF 另存或截圖上傳）、Momo／PChome／蝦皮的熱銷排行截圖、Dcard／PTT 健身版的消費者討論串。</li>
+      <li>NotebookLM 單一筆記本可放入多種來源型態：PDF、網址、Google 文件、YouTube 影片逐字稿（例如營養師開箱影片）——把這些通通加進同一個筆記本。</li>
+    </ul>
+    <div class="callout"><b>小技巧：</b>來源不是越多越好，抓 15-25 份「有代表性」的來源，會比丟 100 份雜訊資料更容易讓 NotebookLM 給出精準回答。</div>
+    <div class="material-box">
+      <span class="mat-label">🍬 換個原物料練習：砂糖</span>
+      以「砂糖產業」為例做來源篩選：優先保留台糖公司年報、國際糖價指數（ISA）、財政部進出口統計；淘汰未標明數據來源的健康部落格文章；主動補進手搖飲品牌的原物料成本新聞、國際糖價期貨走勢圖，讓 NotebookLM 能同時看到「生產端數據」與「下游成本壓力」兩種視角。
+    </div>
+  </div>
+</section>
+
+<!-- PHASE 2 -->
+<section>
+  <span class="phase-tag tag-p2">PHASE 2．整理</span>
+  <div class="phase-title">從全貌到細節</div>
+  <p class="phase-sub">資料庫建好後，換 NotebookLM 上場：先看懂語言、再看懂全局、最後才鑽進細節。</p>
+
+  <div class="card" id="s3">
+    <h3><span class="step-num">3</span>掌握關鍵字</h3>
+    <p class="goal">目標：先學會這個產業的「行話」，之後提問才問得精準。</p>
+    <h4>操作示範</h4>
+    <ul>
+      <li>在 NotebookLM 聊天室請它列出這個產業最常出現的專有名詞與縮寫，並附白話解釋。</li>
+      <li>把回覆整理成一份「乳清蛋白產業詞彙表」，存進 Studio 面板的筆記，之後隨時可以回頭查。</li>
+    </ul>
+    <div class="prompt-box"><span class="tag">PROMPT 範例</span>請根據我上傳的所有來源，整理出「乳清蛋白產業」中最常被提到的 15 個專有名詞或縮寫（例如 WPC、WPI、BCAA、PDCAAS 等），並用一句話白話解釋每一個名詞的意思與為什麼它對這個產業重要。</div>
+    <div class="material-box">
+      <span class="mat-label">🍵 換個原物料練習：茶葉</span>
+      請根據我上傳的所有來源，整理出「茶葉產業」中最常被提到的 15 個專有名詞或縮寫（例如日曬萎凋、發酵度、抹茶等級、CTC 工法等），並用白話解釋每一個名詞的意思。
+    </div>
+  </div>
+
+  <div class="card" id="s4">
+    <h3><span class="step-num">4</span>掌握資料全局觀</h3>
+    <p class="goal">目標：在深入細節前，先建立一張「產業地圖」，知道有哪些區塊、彼此如何連動。</p>
+    <h4>操作示範</h4>
+    <ul>
+      <li>使用 Studio 面板的「簡報摘要／Briefing Doc」與「時間軸（Timeline）」工具，讓 NotebookLM 自動產出產業全貌摘要與發展時間軸。</li>
+      <li>也可以生成一份「Audio Overview（音訊摘要）」，通勤或吃飯時用聽的方式快速建立整體印象。</li>
+      <li>看完全貌後，畫一張簡單的心智圖或表格，把「上游原料 → 中游加工 → 下游品牌／通路 → 消費者」四個區塊填上關鍵字。</li>
+    </ul>
+    <div class="prompt-box"><span class="tag">PROMPT 範例</span>請幫我用「上游（乳源與原料）→ 中游（加工與代工廠）→ 下游（品牌與通路）→ 消費者」四層架構，整理乳清蛋白產業的全貌，每一層列出關鍵角色、代表公司與目前的競爭態勢。</div>
+    <div class="material-box">
+      <span class="mat-label">🥛 換個原物料練習：牛奶</span>
+      請幫我用「牧場／生乳收購 → 乳品加工廠 → 通路（超市／超商／電商）→ 消費者」四層架構，整理牛奶產業的全貌，並說明生乳收購價機制如何牽動下游的成本結構。
+    </div>
+  </div>
+
+  <div class="card" id="s5">
+    <h3><span class="step-num">5</span>用顆粒度三連問深入</h3>
+    <p class="goal">目標：從「知道是什麼」進化到「懂為什麼、然後呢」，這是整套工作流最關鍵的一步。</p>
+    <h4>操作示範</h4>
+    <p style="font-size:14.5px;margin:0 0 10px;">顆粒度三連問＝針對同一個現象，依序問三層次的問題，一路把資料庫「榨」到最細：</p>
+    <ul>
+      <li><strong>What（發生了什麼）</strong>：先確認事實，例如某個現象或數據本身。</li>
+      <li><strong>So What（代表什麼意義）</strong>：追問這個現象對產業／品牌／消費者代表什麼意義。</li>
+      <li><strong>Now What（接下來會怎樣）</strong>：追問可能的後續發展或該採取的行動。</li>
+    </ul>
+    <div class="prompt-box"><span class="tag">PROMPT 範例：三連問實戰</span>[What] 根據來源，台灣乳清蛋白市場近三年的通路銷售結構出現了什麼變化？
+
+[So What] 這個通路結構的變化，對中小型乳清蛋白品牌的競爭策略代表什麼意義？跟大型品牌相比，他們的機會與威脅分別是什麼？
+
+[Now What] 如果我是一個剛要進入台灣市場的新乳清蛋白品牌，根據以上分析，接下來 12 個月我應該優先布局哪個通路？請說明理由並指出資料中的依據來源。</div>
+    <div class="callout"><b>為什麼有效：</b>NotebookLM 的回答都會標注引用的來源段落，用三連問追問時務必點開引用核對，訓練自己判斷「這是 AI 的推論」還是「資料裡真的這樣寫」。</div>
+    <div class="material-box">
+      <span class="mat-label">🌾 換個原物料練習：小麥</span>
+      [What] 根據來源，近三年台灣小麥進口價格出現了什麼變化？<br>
+      [So What] 這個價格波動，對台灣烘焙業與麵粉加工業的成本結構代表什麼意義？<br>
+      [Now What] 如果我是烘焙業者，接下來該採取什麼因應策略（例如轉換供應商、調整售價、改配方）？請指出資料依據。
+    </div>
+  </div>
+</section>
+
+<!-- PHASE 3 -->
+<section>
+  <span class="phase-tag tag-p3">PHASE 3．輸出</span>
+  <div class="phase-title">證明你懂了</div>
+  <p class="phase-sub">研究不是查完就結束，最後要能「輸出」——寫得出來、講得出來，才算真的懂了。</p>
+
+  <div class="card" id="s6">
+    <h3><span class="step-num">6</span>填寫學習單</h3>
+    <p class="goal">目標：用自我測驗的方式檢查有沒有真的吸收，而不是自我感覺良好。</p>
+    <h4>操作示範</h4>
+    <ul>
+      <li>用 Studio 面板的「測驗卡／Quiz」與「Flash Card」功能，讓 NotebookLM 針對你的資料庫自動出題。</li>
+      <li>也可以自己設計一份「產業研究學習單」，包含：這個產業的三個關鍵數字、兩個主要玩家、一個你認為最大的風險——自己先手寫答案，再回 NotebookLM 核對。</li>
+      <li>答錯或答不出來的題目，代表你對那個區塊的理解還不夠，回到 Step 5 針對那個點再做一次三連問。</li>
+    </ul>
+    <div class="prompt-box"><span class="tag">PROMPT 範例</span>請針對「乳清蛋白產業」幫我出 8 題測驗題（含 3 題選擇題、3 題簡答題、2 題情境分析題），用來檢查我是否掌握了市場規模、競爭格局與消費者趨勢這三個重點，並附上參考答案與對應來源。</div>
+    <div class="material-box">
+      <span class="mat-label">🌱 換個原物料練習：黃豆</span>
+      請針對「黃豆產業」幫我出 8 題測驗題（3 選擇＋3 簡答＋2 情境分析），檢測我是否掌握了基改／非基改黃豆的差異、大豆油與豆粕飼料的應用場景，以及主要出口國（美國、巴西）供應中斷的風險，並附參考答案與來源。
+    </div>
+  </div>
+
+  <div class="card" id="s7">
+    <h3><span class="step-num">7</span>存成筆記，建立知識迴旋</h3>
+    <p class="goal">目標：讓這次研究不是用完即丟，而是變成你可以持續累積、下次更快上手的知識庫。</p>
+    <h4>操作示範</h4>
+    <ul>
+      <li>把 Step 3-6 產出的詞彙表、產業地圖、三連問問答、學習單，統一整理成 Studio 面板裡的「筆記（Note）」，並下載存檔（Google 文件或 PDF）。</li>
+      <li>幫這份筆記記錄「研究日期」與「尚未解答的問題」，下次有新資訊進來時（例如新財報公布），把新來源加進同一個筆記本，形成持續更新的迴旋，而不是每次重做一次。</li>
+      <li>養成習慣：每完成一個產業研究，就把方法論（不是內容，是「怎麼查、怎麼問」）記下來，下一次換題目也能沿用同一套工作流。</li>
+    </ul>
+    <div class="callout"><b>知識迴旋的意思：</b>研究 → 輸出筆記 → 新資訊出現 → 補充回筆記本 → 再輸出——這個循環讓你的資料庫越滾越有價值，而不是每次從零開始。</div>
+    <div class="material-box">
+      <span class="mat-label">🌽 換個原物料練習：玉米</span>
+      把「玉米」筆記本養成長期知識庫：每次美國農業部（USDA）公布新的玉米庫存與產量報告，就把新資料加進同一個筆記本；同時記錄「玉米乙醇政策走向」這類尚待釐清的問題，下次研究直接從這裡接續，不用重新開始。
+    </div>
+  </div>
+</section>
+
+<!-- PROMPT TABLE -->
+<section id="pt">
+  <span class="phase-tag tag-p2">提示詞總覽</span>
+  <div class="phase-title">乳清蛋白產業研究｜各步驟提示詞速查表</div>
+  <p class="phase-sub">上課時來不及抄的提示詞，這裡整理成一張表，直接複製貼上就能用。</p>
+  <table class="prompt-table">
+    <thead>
+      <tr><th>步驟</th><th>用途</th><th>提示詞骨架</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Step 1</td><td>Deep Research 起手式</td><td><code>請針對「乳清蛋白產業」做深度研究，涵蓋市場規模／供應鏈／品牌競爭／消費者輪廓／趨勢與風險，並附來源</code></td></tr>
+      <tr><td>Step 3</td><td>掌握關鍵字</td><td><code>列出這個產業最常見的 15 個專有名詞並用白話解釋</code></td></tr>
+      <tr><td>Step 4</td><td>資料全局觀</td><td><code>用上游／中游／下游／消費者四層架構整理產業全貌</code></td></tr>
+      <tr><td>Step 5</td><td>顆粒度三連問</td><td><code>[What] 發生了什麼 → [So What] 代表什麼意義 → [Now What] 接下來該怎麼做</code></td></tr>
+      <tr><td>Step 6</td><td>學習單自我檢測</td><td><code>針對這個產業出 8 題測驗（選擇＋簡答＋情境分析）並附參考答案與來源</code></td></tr>
+      <tr><td>特別篇</td><td>生成 PPT</td><td><code>用 Detailed Deck／Presenter Slides 格式，把這份研究整理成給＿＿對象看的簡報，聚焦＿＿主題</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 20 COMMAND LIST -->
+<section id="cmd20">
+  <span class="phase-tag tag-p3">指令庫</span>
+  <div class="phase-title">20 個精準指令清單</div>
+  <p class="phase-sub">把「[產業]」換成任何你要研究的題目（乳清蛋白、樹薯澱粉、砂糖、茶葉、牛奶、小麥、黃豆、玉米……皆可套用），複製貼上就能用。</p>
+
+  <div class="card">
+    <div class="cmd-group-title">Phase 1．輸入（4 個）</div>
+    <div class="cmd-grid">
+      <div class="cmd-item"><span class="cmd-num">1</span><b>深度研究起手式：</b>請針對「[產業]」做深度研究，涵蓋市場規模、供應鏈、主要品牌／廠商、消費者輪廓、趨勢與風險，並附上來源。</div>
+      <div class="cmd-item"><span class="cmd-num">2</span><b>研究範圍收斂：</b>請幫我把「[模糊題目]」收斂成三個更明確、可執行的研究方向，並各自說明適合的資料來源。</div>
+      <div class="cmd-item"><span class="cmd-num">3</span><b>法規／政策彙整：</b>請整理與「[產業]」相關的重要法規、政策或標準，並說明對產業的具體影響。</div>
+      <div class="cmd-item"><span class="cmd-num">4</span><b>來源可信度檢查：</b>請列出我上傳來源中，哪些是官方統計／財報、哪些是新聞報導、哪些是社群討論，並標示可信度等級。</div>
+    </div>
+
+    <div class="cmd-group-title">Phase 2．整理（8 個）</div>
+    <div class="cmd-grid">
+      <div class="cmd-item"><span class="cmd-num">5</span><b>專有名詞表：</b>請整理出「[產業]」中最常見的 15 個專有名詞或縮寫，並用白話解釋。</div>
+      <div class="cmd-item"><span class="cmd-num">6</span><b>供應鏈地圖：</b>請用「上游 → 中游 → 下游 → 消費者」四層架構整理「[產業]」全貌，列出關鍵角色與代表公司。</div>
+      <div class="cmd-item"><span class="cmd-num">7</span><b>產業時間軸：</b>請幫我整理「[產業]」近十年的重大事件時間軸，標註每個事件的影響。</div>
+      <div class="cmd-item"><span class="cmd-num">8</span><b>競爭者比較表：</b>請用表格比較「[產業]」中前五大廠商／品牌的定位、優勢與市佔。</div>
+      <div class="cmd-item"><span class="cmd-num">9</span><b>SWOT 分析：</b>請針對「[公司／產業]」做一份 SWOT 分析，並註明每一點的資料來源。</div>
+      <div class="cmd-item"><span class="cmd-num">10</span><b>顆粒度三連問：</b>[What] 發生了什麼事實 → [So What] 這代表什麼意義 → [Now What] 接下來該怎麼做？請每一層都附來源依據。</div>
+      <div class="cmd-item"><span class="cmd-num">11</span><b>反方觀點驗證：</b>請針對「[某個結論]」，找出資料中可能反駁或抱持不同意見的段落，避免我只看到單一觀點。</div>
+      <div class="cmd-item"><span class="cmd-num">12</span><b>上市櫃公司篩選：</b>台灣上市櫃公司中，哪些有實際參與「[產業]」（不只是概念股，需說明實際業務占比）。</div>
+    </div>
+
+    <div class="cmd-group-title">Phase 3．輸出（4 個）</div>
+    <div class="cmd-grid">
+      <div class="cmd-item"><span class="cmd-num">13</span><b>財報關鍵數字擷取：</b>請從我上傳的財報中，擷取「[公司]」近三年營收、毛利率與此產業相關的關鍵指標。</div>
+      <div class="cmd-item"><span class="cmd-num">14</span><b>趨勢與風險盤點：</b>請整理「[產業]」目前最值得關注的 3 個趨勢與 2 個潛在風險。</div>
+      <div class="cmd-item"><span class="cmd-num">15</span><b>測驗題產生器：</b>請針對「[產業]」出 8 題測驗（選擇＋簡答＋情境分析），並附參考答案與來源。</div>
+      <div class="cmd-item"><span class="cmd-num">16</span><b>簡報摘要：</b>請幫我把這個筆記本的內容整理成一份給[主管／老師]看的簡報摘要（Briefing Doc）。</div>
+    </div>
+
+    <div class="cmd-group-title">特別篇．PPT（4 個）</div>
+    <div class="cmd-grid">
+      <div class="cmd-item"><span class="cmd-num">17</span><b>Presenter Slides：</b>請用 Presenter Slides 格式，把我的「[產業]」研究整理成給[對象]看的 8-10 頁簡報，風格[活潑／專業]，每頁一個核心訊息。</div>
+      <div class="cmd-item"><span class="cmd-num">18</span><b>Detailed Deck：</b>請用 Detailed Deck 格式，做一份給[對象]看的「[產業]」市場分析簡報，長度設定為長，語氣專業、數據導向，每頁附來源角標。</div>
+      <div class="cmd-item"><span class="cmd-num">19</span><b>知識庫更新：</b>請將這份新上傳的[資料／報告]與既有筆記本內容整合，並標示出與先前研究不一致或需要更新的地方。</div>
+      <div class="cmd-item"><span class="cmd-num">20</span><b>結論產生器：</b>請根據這個筆記本的所有內容，幫我整理一段 300 字的研究結論，並指出我還沒有回答的三個問題。</div>
+    </div>
+  </div>
+</section>
+
+<!-- PPT SPECIAL SECTION -->
+<section id="ppt">
+  <span class="phase-tag tag-bonus">特別篇</span>
+  <div class="phase-title">用 NotebookLM 做出 PPT</div>
+  <p class="phase-sub">研究做完之後，最實用的最後一哩路：把整理好的資料庫，一鍵變成一份可以上台報告的簡報。</p>
+
+  <div class="card">
+    <h3>認識 Slide Deck（投影片）功能</h3>
+    <p class="goal">位置：打開你的筆記本 → 右側／下方的 <strong>Studio 面板</strong> → 找到「Slide Deck（投影片）」工具。</p>
+    <ul>
+      <li>這個功能會直接讀取你筆記本裡<strong>所有已上傳的來源</strong>，自動生成一份圖文並茂的簡報，不用你自己一頁一頁排版。</li>
+      <li>簡報做得好不好，關鍵在於：① 你的來源品質（回顧 Step 1-2）② 你下的指令夠不夠清楚。</li>
+      <li>目前功能仍有限制：投影片是以圖片形式生成，<strong>無法直接點進去修改文字或圖片</strong>；要調整內容，做法是回頭修改提示詞、重新生成整份簡報。</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h3>操作步驟</h3>
+    <ol style="font-size:14.5px;padding-left:20px;margin:0;">
+      <li style="margin-bottom:10px;"><strong>選擇來源</strong>：可以用整個筆記本的資料，也可以只勾選其中幾份來源（例如只用「消費者輪廓」相關的來源，做一份聚焦消費者的簡報）。</li>
+      <li style="margin-bottom:10px;"><strong>點開 Slide Deck 旁的鉛筆／設定圖示</strong>，設定三個選項：
+        <ul style="margin-top:8px;">
+          <li><strong>格式（Format）</strong>：「Detailed Deck」給你資訊量較完整的詳細版投影片；「Presenter Slides」則做成像 TED 演講一樣、每頁重點極簡的簡報稿。</li>
+          <li><strong>長度（Length）</strong>：短／預設／長，依你的報告時間決定。</li>
+          <li><strong>提示詞（Prompt）</strong>：這裡才是決定簡報風格與角度的關鍵，越具體越好。</li>
+        </ul>
+      </li>
+      <li style="margin-bottom:10px;"><strong>點擊生成</strong>，等待 NotebookLM 產出簡報，可直接在網頁上以全螢幕播放模式預覽。</li>
+      <li style="margin-bottom:10px;"><strong>檢查與修正</strong>：逐頁核對數據與引用是否正確（AI 有時會誤植來源），發現問題就修改提示詞、重新生成，或利用「針對單頁提出修改意見」的功能局部調整。</li>
+      <li><strong>匯出</strong>：可下載為 PDF，或直接匯出為 <strong>PPTX</strong>（可在 PowerPoint／Google 簡報中開啟繼續編輯排版與文字）。</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <h3>乳清蛋白產業簡報｜實作範例</h3>
+    <p class="goal">情境：老師要你用 5 分鐘上台報告乳清蛋白產業分析，聽眾是同班同學（非專業背景）。</p>
+    <div class="prompt-box"><span class="tag">PROMPT 範例（Presenter Slides，短篇）</span>請用 Presenter Slides 格式，把我的乳清蛋白產業研究整理成一份給大學同學看的 8-10 頁簡報。風格活潑、重點精簡、每頁只放一個核心訊息，適合搭配口頭報告。內容需包含：
+1. 開場：為什麼乳清蛋白值得研究（市場規模一句話）
+2. 產業地圖（上中下游）
+3. 三大主要品牌與定位差異
+4. 消費者輪廓與購買動機
+5. 一個值得關注的趨勢或風險
+6. 結論：我的觀察與建議
+請確保每一頁的數據都能對應到我上傳的來源。</div>
+    <div class="example-box">
+      <span class="ex-label">另一個範例：給行銷部門看的詳細版</span>
+      「請用 Detailed Deck 格式，做一份給行銷主管看的乳清蛋白市場分析簡報，長度設定為長，語氣專業、數據導向，並在每頁附上資料來源角標。」
+    </div>
+  </div>
+
+  <div class="callout warn">
+    <b>使用提醒：</b>Slide Deck 生成的內容可能出現「查無此來源」的誤植引用，或圖片與文字對不上的狀況，正式上台報告或交作業前，務必逐頁核對數據，不要照單全收。若需要精細排版與品牌一致性，建議匯出 PPTX 後再用 PowerPoint／Google 簡報手動微調。
+  </div>
+</section>
+
+<!-- ASSIGNMENT -->
+<section id="hw">
+  <div class="assignment">
+    <h3>🧩 課後作業：換你做一次完整工作流</h3>
+    <ol>
+      <li>選一個你有興趣的產業（可以跟乳清蛋白完全不同），完成 Step 0：用一句話寫下你的研究範圍。</li>
+      <li>用 Deep Research 建立至少 15 份來源，並依 Step 2 的標準篩選、補齊資料，建立你的 NotebookLM 筆記本。</li>
+      <li>完成一次完整的「顆粒度三連問」，並截圖你與 NotebookLM 的三連問對話。</li>
+      <li>用 Slide Deck 功能產出一份 8 頁以內的 Presenter Slides，並在繳交時附上你下的提示詞。</li>
+      <li>寫下 100 字心得：這次工作流中，哪一步驟對你的研究品質提升最大？</li>
+    </ol>
+  </div>
+</section>
+
+</div>
+
+<footer>
+  NotebookLM 產業研究工作流教學講義 · 以乳清蛋白產業為示範案例 · 僅供課堂學習使用
+</footer>
+
+</body>
+</html>
